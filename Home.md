@@ -41,7 +41,12 @@ The end result will be a small rectangle at the left-bottom corner showing us th
 
 ### Header
 
-We'll manage our minimap through an separate class. It will have a UI_Image for the background and 2 marks we'll use to show our units.
+We'll manage our minimap through an separate class. It has:
+* Load function with XML node for value loading
+* Update function that detects mouse input and moves the camera when clicked
+* Draw function that prints our markers onto the map
+* UI_Image pointer for the background
+* 2 rectangles we'll use to show our units that contain their altas' section
 
 
     #include "PugiXml\src\pugixml.hpp"
@@ -66,16 +71,43 @@ We'll manage our minimap through an separate class. It will have a UI_Image for 
     };
 
 
+***
+
+## Further Mods
 
 Being a separate class we can modify it to become an **Overworld Map**. Steps:
-* Increasw the image size to fill the screen
-* Set the HUD to onlly call the map draw when needed
-* Exclude enemy unit drawing
-* Exclude camera movement functionality
+1. Increasw the image size to fill the screen
+2. Set the HUD to onlly call the map draw when needed
+3. Exclude enemy unit drawing
+4. Exclude camera movement functionality
+
+We can also set it up to be **rhomb shaped**. Steps:
+1. Print the relative positions from an isometric point of view
+2. Once we detect the mouse is inside the map, we just need to detect the mouse's relative position inside the minimap and move the camera acordingly.
+2. Change mouse detection to double triangle detection:
+
+Example:
 
 
 
-XML file for easy-to-change values
+    float sign (fPoint p1, fPoint p2, fPoint p3)
+    {
+      return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+    }
+
+    bool PointInTriangle (fPoint pt, fPoint v1, fPoint v2, fPoint v3)
+    {
+      bool b1, b2, b3;
+
+      b1 = sign(pt, v1, v2) < 0.0f;
+      b2 = sign(pt, v2, v3) < 0.0f;
+      b3 = sign(pt, v3, v1) < 0.0f;
+
+      return ((b1 == b2) && (b2 == b3));
+    }
+
+
+The previous example shows a basic detection method, but quite inneficient. Click [here](http://stackoverflow.com/questions/2049582/how-to-determine-if-a-point-is-in-a-2d-triangle) to see different ways to detect if the mouse is inside the map. For an extensive algebra approach click [here](https://books.google.es/books?id=fSZEAAAAQBAJ&pg=PA160&lpg=PA160&dq=c%2B%2B+triangle+point+collision&source=bl&ots=O9s1htN7f4&sig=0885vsXQ3QFYQK0-2vdLtAXvhmo&hl=en&sa=X&ved=0ahUKEwjkt-uWkLzTAhVGVhQKHQvjBPwQ6AEIXzAI#v=onepage&q=c%2B%2B%20triangle%20point%20collision&f=false).
 
 
 
